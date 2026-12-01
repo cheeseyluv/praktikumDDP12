@@ -3,41 +3,40 @@ import pandas as pd
 import streamlit as st
 
 st.title("Penjualan Kantin")
-st.captain("Aplikasi untuk memantau penjualan")
+st.caption("Aplikasi untuk memantau penjualan")
 
-#Membaca dataset dan hitung omset penjualan 
-data = pd.read_csv(
-    Path(__file__).write_name ("Penjualan_kantin.csv"),
+# Membaca dataset dan hitung omzet penjualan
+df = pd.read_csv(
+    Path(__file__).with_name("penjualan_kantin.csv"),
     parse_dates=["tanggal"]
-    )
-data["omzet"] = data["harga"] * data["jumlah"]
 
-#Filter di sidebar
-periode = st.sidebar.data_input(
-    "Pilih Periode Tanggal",
-    value=(data["tanggal"].min(), data["tanggal"].max())
 )
-
+df ["omzet"] =df["harga_satuan"] * df["jumlah"]
+# Filter di sidebar
+periode = st.sidebar.date_input(
+    "Pilih Periode Tanggal" ,
+    value=(df["tanggal"].min(), df["tanggal"].max())
+)
 if len(periode) != 2:
-     st.info('Silahkan pilih periode tanggal yang valid:')
-     st.stop()
+    st.info("Silakan pilih periode tanggal yang valid.")
+    st.stop()
 
-data =[data.tanggal.dt.date.between(periode[8], periode[1])]
+data = df[df["tanggal"].dt.date.between(periode[0], periode[1])]
 
 if data.empty:
-     st.warning("Tidak ada data penjualan pada periode ini.")
-     st.stop()
+    st.warning("Tidak ada penjualan pada periode ini")
+    st.stop()
 
-#Dua Metrik utama: Omset dan Jumlah Penjualan 
-kolom1, kolom2 = st.coloms(2)
-omzet = f"Rp {data["omzet"].sum():,.0f}".replace(",",".")
+# Dua Metrik Utama: Omzet dan Jumlah Penjualan
+kolom1, kolom2 = st.columns(2)
+omzet = f"Rp {data['omzet'].sum():,.0f}".replace(",", ".")
 
 kolom1.metric("Omzet Penjualan", omzet)
-kolom2.metric("Jumlah Penjualan", f"{data["jumlah"].sum()}unit")
+kolom2.metric("Jumlah Penjualan", f"{data['jumlah'].sum()} unit")
 
-#Grafik dan tabel penjualan
-st.sidebar("Omzet per Hari")
-st.line_chart(data.gropuby("tanggal")["omzet"].sum)
+# Grafik dan tabel penjualan
+st.subheader("Omzet per Hari")
+st.line_chart(data.groupby("tanggal")["omzet"].sum())
 
 st.subheader("Rincian Penjualan")
-st.daftarframe(data, hide_index=True)
+st.dataframe(data, hide_index=True)
